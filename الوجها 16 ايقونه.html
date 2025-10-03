@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الواجهة الأساسية المُحسّنة والسريعة - نُسخة VIP</title>
+<style>
+body, html {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: white; overflow: hidden; touch-action: pan-y;
+}
+
+@keyframes neonGlow {
+    0%, 100% { box-shadow: 0 0 8px #00aaff, 0 0 16px #00aaff, inset 0 0 4px #00aaff; }
+    50% { box-shadow: 0 0 12px #ff00aa, 0 0 24px #ff00aa, inset 0 0 6px #ff00aa; }
+}
+@keyframes VIPGlow {
+    0%, 100% { border-color: #ffd700; box-shadow: 0 0 10px #ffd700, 0 0 20px rgba(255, 215, 0, 0.4); }
+    50% { border-color: #ff4500; box-shadow: 0 0 15px #ff4500, 0 0 30px rgba(255, 69, 0, 0.6); }
+}
+@keyframes twinkle { 0%, 100% { opacity: 0.7; } 50% { opacity: 0.9; } }
+@keyframes fall { to { transform: translateY(100vh); } }
+
+.stars {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;
+    background-image: radial-gradient(white, rgba(255,255,255,.7) 1px, transparent 2px), radial-gradient(white, rgba(255,255,255,.5) 1px, transparent 2px);
+    background-size: 50px 50px, 70px 70px;
+    background-position: 0 0, 25px 25px;
+    opacity: 0.8; animation: twinkle 4s infinite ease-in-out;
+}
+.rain {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden;
+}
+.drop {
+    position: absolute; width: 2px; height: 15px; background: rgba(255, 255, 255, 0.4); border-radius: 0 0 2px 2px;
+    animation: fall linear infinite;
+}
+
+.container {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    padding: 150px 12px 60px; box-sizing: border-box; height: 100vh; width: 100%; 
+    overflow-y: auto; overflow-x: hidden; position: relative; z-index: 10;
+    -webkit-overflow-scrolling: touch;
+}
+
+.VIP-banner-strip {
+    position: fixed; top: 0; left: 0; right: 0; width: 100%; max-width: 404px; margin: 0 auto;
+    height: 60px; overflow: hidden; z-index: 51;
+    background: rgba(15, 12, 41, 0.9); box-shadow: 0 5px 10px rgba(0, 0, 0, 0.5);
+}
+.VIP-banner-inner { display: flex; height: 100%; transition: transform 0.5s ease-in-out; }
+.VIP-banner {
+    min-width: 100%; display: flex; align-items: center; justify-content: center;
+    padding: 0 10px; box-sizing: border-box; text-align: center; cursor: pointer;
+}
+.VIP-banner-text {
+    font-size: 14px; font-weight: bold; color: #ffd700; 
+    text-shadow: 0 0 5px rgba(255, 215, 0, 0.8); letter-spacing: 0.5px;
+    display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 215, 0, 0.3);
+    transition: transform 0.15s;
+}
+.VIP-banner:active .VIP-banner-text { transform: scale(0.98); }
+
+.search-wrapper {
+    position: fixed; top: 60px; left: 0; right: 0; width: 100%; max-width: 404px; margin: 0 auto;
+    display: flex; justify-content: center; padding: 10px 12px 15px; box-sizing: border-box;
+    z-index: 50; background: linear-gradient(135deg, #0f0c29 5%, #302b63 100%); 
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+}
+.search-wrapper-inner { width: 100%; max-width: 380px; display: flex; align-items: center; }
+
+@keyframes controlPulse {
+    0%, 100% { color: #ffeb3b; text-shadow: 0 0 5px #ffeb3b, 0 0 10px rgba(255, 235, 59, 0.6); transform: scale(1); }
+    50% { color: #fff; text-shadow: 0 0 8px #fff, 0 0 16px #ff0055; transform: scale(1.1); }
+}
+#sidebar-btn {
+    background: none; border: none; font-size: 28px; cursor: pointer;
+    padding: 0 10px; transition: color 0.15s, transform 0.15s; order: 1;
+    color: #ffeb3b; animation: controlPulse 3s infinite alternate ease-in-out;
+}
+#sidebar-btn:hover { transform: scale(1.05); }
+
+#searchInput {
+    width: 100%; max-width: 380px; padding: 12px 20px; border: 2px solid #302b63;
+    border-radius: 25px; background-color: rgba(255, 255, 255, 0.15); color: white;
+    font-size: 16px; box-shadow: 0 0 8px rgba(0, 200, 255, 0.3);
+    transition: border-color 0.1s, background-color 0.1s, box-shadow 0.1s; 
+    text-align: right; direction: rtl; order: 2; 
+}
+#searchInput::placeholder { color: rgba(255, 255, 255, 0.7); }
+#searchInput:focus { 
+    border-color: #00aaff; background-color: rgba(255, 255, 255, 0.25); 
+    outline: none; box-shadow: 0 0 12px rgba(0, 200, 255, 0.6); 
+}
+
+.icon-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; 
+    width: 100%; max-width: 380px; padding: 0 8px; margin-top: 10px;
+}
+.icon-item {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; 
+    width: 100%; text-align: center; cursor: pointer; 
+    transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+}
+.icon-item.hidden { display: none; }
+
+.fixed-logo {
+    display: block; width: 84px; height: 84px; object-fit: cover; border-radius: 12px;
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.5); background: rgba(255, 255, 255, 0.14); 
+    padding: 3px; transition: transform 0.15s, box-shadow 0.15s;
+}
+.fixed-logo:active { transform: scale(0.95); box-shadow: 0 0 12px #ffeb3b, 0 0 24px #ff00aa; }
+.fixed-logo:hover { transform: scale(1.05); box-shadow: 0 0 10px #00aaff, 0 0 20px #00aaff, 0 0 6px #ff00aa; }
+.fixed-logo.neon-active { animation: neonGlow 3s infinite alternate ease-in-out; }
+.fixed-logo.VIP-active { border: 3px solid #ffd700; animation: VIPGlow 3s infinite alternate ease-in-out; }
+
+.VIP-logo {
+    background: linear-gradient(45deg, #ffd700, #ff4500); border: 3px solid #ff4500;
+    box-shadow: 0 0 15px #ffd700, 0 0 30px rgba(255, 69, 0, 0.6);
+    animation: VIPGlow 3s infinite alternate ease-in-out; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; color: #0f0c29; font-weight: 900; border-radius: 12px;
+}
+
+.icon-label {
+    color: white; font-size: 12px; text-align: center; line-height: 1.35;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.75); width: 100%; white-space: normal;
+    word-break: break-word; min-height: 32px; display: flex; 
+    align-items: center; justify-content: center; flex-direction: column; 
+}
+.icon-label-VIP { color: #ffd700; text-shadow: 0 0 5px #ff4500; }
+.icon-label.VIP-active-label { color: #ffd700; text-shadow: 0 0 5px #ff4500; }
+
+.user-count {
+    font-size: 10px; color: #00ffaa;
+    text-shadow: 0 0 5px rgba(0, 255, 170, 0.6); margin-top: 2px;
+    display: flex; align-items: center; gap: 3px;
+}
+.user-count::before { content: "اللاعبين:"; color: rgba(255, 255, 255, 0.7); font-size: 9px; margin-right: 2px; }
+.user-count.high-activity { color: #ffcc00; text-shadow: 0 0 5px #ffcc00; }
+.user-count svg { width: 10px; height: 10px; fill: currentColor; }
+.user-count-number.pulse { animation: pulse 0.3s ease-out; }
+@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+@keyframes sidebarGlow {
+    0% { box-shadow: 5px 0 15px rgba(0, 0, 0, 0.7); border-left: 2px solid #ff0055; }
+    50% { box-shadow: 5px 0 25px rgba(0, 0, 0, 0.9), 0 0 15px #00aaff; border-left: 2px solid #00aaff; }
+    100% { box-shadow: 5px 0 15px rgba(0, 0, 0, 0.7); border-left: 2px solid #ff0055; }
+}
+
+.sidebar {
+    height: 100%; width: 70%; max-width: 320px; position: fixed; z-index: 100; top: 0; right: 100%;
+    background: rgba(15, 12, 41, 0.95); box-shadow: 5px 0 15px rgba(0, 0, 0, 0.7); 
+    padding: 20px; box-sizing: border-box; 
+    transition: transform 0.3s ease-out; direction: rtl; overflow-y: auto;
+    border-radius: 0 10px 10px 0; 
+    background-image: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+}
+.sidebar.effect-active { animation: sidebarGlow 6s infinite alternate; }
+.sidebar.open { transform: translateX(100%); }
+.sidebar h2 {
+    color: #00aaff; text-align: center; margin-top: 0; padding-bottom: 10px;
+    border-bottom: 1px solid rgba(0, 170, 255, 0.3); 
+    text-shadow: 0 0 8px rgba(0, 170, 255, 0.5); font-size: 18px;
+}
+.sidebar-control-item {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+    padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.control-info { flex-grow: 1; padding-right: 10px; }
+.control-info p { margin: 0; font-size: 14px; color: #e0f7ff; }
+.control-info small {
+    display: block; font-size: 10px; color: rgba(255, 255, 255, 0.6); margin-top: 3px;
+}
+.control-info.VIP p { color: #ffd700; text-shadow: 0 0 5px #ff4500; }
+
+.toggle-switch { position: relative; display: inline-block; width: 45px; height: 25px; direction: ltr; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+    position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #302b63; transition: 0.4s; border-radius: 25px;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+}
+.slider:before {
+    position: absolute; content: ""; height: 19px; width: 19px; right: 3px; bottom: 3px; 
+    background-color: #ccc; transition: 0.4s; border-radius: 50%;
+}
+input:checked + .slider { background-color: #00aaff; }
+input:checked + .slider:before { transform: translateX(-20px); background-color: #fff; }
+
+.close-btn {
+    position: absolute; top: 10px; left: 10px; font-size: 24px; color: #ff00aa;
+    cursor: pointer; background: none; border: none; padding: 5px;
+    text-shadow: 0 0 5px #ff00aa; transition: transform 0.15s;
+}
+.close-btn:hover { transform: scale(1.2); }
+
+.toast-container {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    z-index: 1000; pointer-events: none; width: 90%; max-width: 340px; 
+    display: flex; flex-direction: column-reverse; 
+}
+.toast {
+    background-color: rgba(15, 12, 41, 0.95); color: #e0f7ff; 
+    padding: 12px 18px; border-radius: 12px; margin-bottom: 10px; 
+    opacity: 0; transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+    transform: translateY(20px); font-size: 15px; font-weight: bold; 
+    text-align: center; border-left: 4px solid #ff0055; 
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.VIP-success { border-left: 4px solid #ffd700; color: #ffd700; }
+
+#loadingScreen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(10, 10, 30, 0.95); display: flex; justify-content: center;
+    align-items: center; z-index: 9999; color: white; font-size: 20px;
+    flex-direction: column; opacity: 0; transition: opacity 0.15s ease-out;
+}
+#loadingText {
+    margin-bottom: 20px; font-weight: bold; color: #00aaff; 
+    text-shadow: 0 0 5px #00aaff;
+}
+#loadingSpinner {
+    width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.3); 
+    border-top: 4px solid #ff00aa; border-radius: 50%; 
+    animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars-effect"></div>
+<div class="rain" id="rainContainer"></div>
+<div id="toast-container" class="toast-container"></div> 
+<div id="loadingScreen" style="display: none;">
+    <div id="loadingText">جـاري التـحمـيل</div>
+    <div id="loadingSpinner"></div>
+</div>
+<audio id="backgroundMusic" loop preload="auto" style="display:none;">
+    <source src="https://github.com/abanoub02230265/nsnsnnsjsj/raw/main/lv_0_%D9%A2%D9%A0%D9%A2%D9%A5%D9%A1%D9%A0%D9%A0%D9%A2%D9%A2%D9%A1%D9%A2%D9%A1%D9%A5%D9%A5.mp3" type="audio/mpeg">
+</audio>
+
+<div class="VIP-banner-strip" id="BannerStripVIP">
+    <div class="VIP-banner-inner" id="BannerInnerVIP">
+        <div class="VIP-banner" onclick="openPageVIP()">
+            <div class="VIP-banner-text"><span>✨</span> توقع 100% بدلاً من 80% الآن! <span>💯</span></div>
+        </div>
+        <div class="VIP-banner" onclick="openPageVIP()">
+            <div class="VIP-banner-text"><span>🚀</span>VIP لتجربة توقعات لا بديل  لها اشترك في <span>💎</span></div>
+        </div>
+        <div class="VIP-banner" onclick="openPageVIP()">
+            <div class="VIP-banner-text"><span>🤖</span> تفعيل دعم الذكاء الاصطناعي الفائق. <span>⚡</span></div>
+        </div>
+        <div class="VIP-banner" onclick="openPageVIP()">
+            <div class="VIP-banner-text"><span>💰</span> احصل على الخصم الأكبر في باقة السنة. <span>👑</span></div>
+        </div>
+    </div>
+</div>
+
+<div class="sidebar" id="sidebar">
+    <button class="close-btn" onclick="toggleSidebar()">✖</button>
+    <h2>الاعـدادات</h2>
+    <div class="sidebar-control-item">
+        <div class="control-info VIP">
+            <p>حالة VIP</p>
+            <small id="VIP-status-display">غير مفعلة</small>
+        </div>
+        <button style="width: 100px; padding: 8px; font-size: 14px; background: #ff4500; color: white; border: none; border-radius: 5px; cursor: pointer;" onclick="openPageVIP()">ترقية VIP</button>
+    </div>
+    <div class="sidebar-control-item">
+        <div class="control-info">
+            <p>تأثير خلفية القائمة</p>
+            <small>تشغيل/إيقاف لمعان الخلفية النيون للقائمة الجانبية.</small>
+        </div>
+        <label class="toggle-switch">
+            <input type="checkbox" id="sidebar-glow-toggle" onchange="toggleEffect('sidebar-glow', this.checked)">
+            <span class="slider"></span>
+        </label>
+    </div>
+    <div class="sidebar-control-item">
+        <div class="control-info">
+            <p>تأثير قطرات المطر</p>
+            <small>إيقاف/تشغيل رسوم المطر الساقط في الخلفية.</small>
+        </div>
+        <label class="toggle-switch">
+            <input type="checkbox" id="rain-toggle" onchange="toggleEffect('rain', this.checked)">
+            <span class="slider"></span>
+        </label>
+    </div>
+    <div class="sidebar-control-item">
+        <div class="control-info">
+            <p>تأثير النجوم المتلألئة</p>
+            <small>إيقاف/تشغيل النجوم الساقط في الخلفية.</small>
+        </div>
+        <label class="toggle-switch">
+            <input type="checkbox" id="stars-toggle" onchange="toggleEffect('stars', this.checked)">
+            <span class="slider"></span>
+        </label>
+    </div>
+    <div class="sidebar-control-item">
+        <div class="control-info">
+            <p>تأثير لمعان النيون</p>
+            <small>إيقاف/تشغيل تأثير الإضاءة على الأيقونات.</small>
+        </div>
+        <label class="toggle-switch">
+            <input type="checkbox" id="neon-toggle" onchange="toggleEffect('neon', this.checked)">
+            <span class="slider"></span>
+        </label>
+    </div>
+    <div class="sidebar-control-item">
+        <div class="control-info">
+            <p>اهتزاز الصورة</p>
+            <small>إيقاف/تشغيل اهتزاز الصورة الخفيف في صفحات الالعاب</small>
+        </div>
+        <label class="toggle-switch">
+            <input type="checkbox" id="jitter-toggle" onchange="toggleEffect('jitter', this.checked)">
+            <span class="slider"></span>
+        </label>
+    </div>
+</div>
+
+<div class="search-wrapper" id="searchWrapper">
+    <div class="search-wrapper-inner">
+        <button id="sidebar-btn" onclick="toggleSidebar()">☰</button> 
+        <input type="text" id="searchInput" placeholder="...أبـحث عـن إسـم التـطـبيـق" oninput="filterIcons()">
+    </div>
+</div>
+
+<div class="container" id="mainInterface">
+    <div class="icon-grid" id="iconGrid">
+        <div class="icon-item" data-name="VIP" data-icon-id="0">
+            <div class="fixed-logo VIP-logo" onclick="openPageVIP()">VIP</div>
+            <div class="icon-label icon-label-VIP">VIP</div>
+        </div>
+        <div class="icon-item" data-name="TopTop KSA" data-icon-id="1">
+            <img class="fixed-logo" src="https://iili.io/K1o0nse.th.webp" alt="TopTop KSA" onclick="handleIconClick(1)">
+            <div class="icon-label">TopTop KSA <div class="user-count" id="users-1"><svg viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" fill-rule="evenodd"></path></svg><span class="user-count-number">0</span></div></div>
+        </div>
+        <div class="icon-item" data-name="TopTop" data-icon-id="2">
+            <img class="fixed-logo" src="https://i.postimg.cc/c6P5F4gb/image.png" alt="TopTop" onclick="handleIconClick(2)">
+            <div class="icon-label">TopTop <div class="user-count" id="users-2"><svg viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" fill-rule="evenodd"></path></svg><span class="user-count-number">0</span></div></div>
+        </div>
+        <div class="icon-item" data-name="Hello Yo" data-icon-id="9">
+            <img class="fixed-logo" src="https://iili.io/KECYcYu.th.webp" alt="Hello Yo" onclick="handleIconClick(9)">
+            <div class="icon-label">Hello Yo <div class="user-count" id="users-9"><svg viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" fill-rule="evenodd"></path></svg><span class="user-count-number">0</span></div></div>
+        </div>
+        <div class="icon-item" data-name="4Fun Lite" data-icon-id="10">
+            <img class="fixed-logo" src="https://iili.io/KECcsIf.th.jpg" alt="4Fun Lite" onclick="handleIconClick(10)">
+            <div class="icon-label">4Fun Lite <div class="user-count" id="users-10"><svg viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" fill-rule="evenodd"></path></svg><span class="user-count-number">0</span></div></div>
+        </div>
+        <div class="icon-item" data-name="Xena leve" data-icon-id="3">
+            <img class="fixed-logo" src="https://i.postimg.cc/148j0NtF/image.png" alt="Xena leve" onclick="handleIconClick(3)">
+            <div class="icon-label">Xena leve <div class="user-count" id="users-3"><svg viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" fill-rule="evenodd"></path></svg><span class="user-count-number">0</span></div></div>
+        </div>
+        <div class="icon-item" data-name="YoHo" data-icon-id="4">
+            <img class="fixed-logo" src="https://iili.io/K1oXtol.th.jpg" alt="YoHo" onclick="handleIconClick(4)">
+            <div class="icon-label">YoHo <div class="user-count" id="users-4"><svg viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" fill-rule="evenodd"></path></svg><span class="user-count-number">0</span></div></div>
+        </div>
+        <div class="icon-item" data-name="Taka" data-icon-id="11">
+            <img class="fixed-logo" src="https://iili.io/KEC1S1V.th.png" alt="Taka" onclick="handleIconClick(11)">
+            <div class="icon-label">Taka <div class="user-count" id="users-11"><svg viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" fill-rule="evenodd"></path></svg><span class="user-count-number">0</span></div></div>
+        </div>
+        <div class="icon-item" data-name="Upfun" data-icon-id="12">
+            <img class="fixed-logo" src="https://iili.io/KECEnY7.th.webp" alt="Upfun" onclick="handleIconClick(12)">
+            <div class="icon-label">Upfun <div class="user-count" id="users-12"><svg viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" fill-rule="evenodd"></path></svg><span class="user-count-number">0</span></div></div>
+        </div>
+        <div class="icon-item" data-name="Hiya Game" data-icon-id="5">
+            <img class="fixed-logo" src="https://iili.io/K1oMOu4.th.webp" alt="Hiya Game" onclick="handleIconClick(5)">
+            <div class="icon-label">Hiya Game <div class="user-count" id="users-5"><svg viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" fill-rule="evenodd"></path></svg><span class="user-count-number">0</span></div></div>
+        </div>
+        <div class="icon-item" data-name="SUGO" data-icon-id="6">
+            <img class="fixed-logo" src="https://iili.io/K1ojz1S.th.webp" alt="SUGO" onclick="handleIconClick(6)">
+            <div class="icon-label">SUGO <div class="user-count" id="users-6"><svg viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" fill-rule="evenodd"></path></svg><span class="user-count-number">0</span></div></div>
+        </div>
+        <div class="icon-item" data-name="Wafa" data-icon-id="13">
+            <img class="fixed-logo" src="https://iili.io/KECW6xe.th.webp" alt="Wafa" onclick="handleIconClick(13)">
+            <div class="icon-label">Wafa <div class="user-count" id="users-13"><svg viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" fill-rule="evenodd"></path></svg><span class="user-count-number">0</span></div></div>
+        </div>
+        <div class="icon-item" data-name="Light Chat" data-icon-id="14">
+            <img class="fixed-logo" src="https://iili.io/KECjRNS.th.jpg" alt="Light Chat" onclick="handleIconClick(14)">
+            <div class="icon-label">Light Chat <div class="user-count" id="users-14"><svg viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" fill-rule="evenodd"></path></svg><span class="user-count-number">0</span></div></div>
+        </div>
+        <div class="icon-item" data-name="Mico Lite" data-icon-id="7">
+            <img class="fixed-logo" src="https://iili.io/K1owoua.th.webp" alt="Mico Lite" onclick="handleIconClick(7)">
+            <div class="icon-label">Mico Lite <div class="user-count" id="users-7"><svg viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" fill-rule="evenodd"></path></svg><span class="user-count-number">0</span></div></div>
+        </div>
+        <div class="icon-item" data-name="SoMatch" data-icon-id="8">
+            <img class="fixed-logo" src="https://iili.io/K1oN1J1.th.jpg" alt="SoMatch" onclick="handleIconClick(8)">
+            <div class="icon-label">SoMatch <div class="user-count" id="users-8"><svg viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" fill-rule="evenodd"></path></svg><span class="user-count-number">0</span></div></div>
+        </div>
+        <div class="icon-item" data-name="Ahlan" data-icon-id="15">
+            <img class="fixed-logo" src="https://iili.io/KECNuZ7.th.jpg" alt="Ahlan" onclick="handleIconClick(15)">
+            <div class="icon-label">Ahlan <div class="user-count" id="users-15"><svg viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" fill-rule="evenodd"></path></svg><span class="user-count-number">0</span></div></div>
+        </div>
+        <div class="icon-item" data-name="SOYO" data-icon-id="16">
+            <img class="fixed-logo" src="https://iili.io/KECOb5v.th.jpg" alt="SOYO" onclick="handleIconClick(16)">
+            <div class="icon-label">SOYO <div class="user-count" id="users-16"><svg viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" fill-rule="evenodd"></path></svg><span class="user-count-number">0</span></div></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const VIP_KEY = 'app_VIP_status_v2';
+const DEVICE_ID_KEY = 'app_device_id';
+const EFFECTS_KEY = 'app_visual_effects_v2';
+const DEFAULT_EFFECTS = { 'rain': true, 'stars': true, 'neon': false, 'jitter': true, 'sidebar-glow': true };
+
+let isActiveVIP = false, DEVICE_ID, currentBannerIndex = 0, bannerInterval, isMusicReady = false;
+let isOnline = navigator.onLine, userCountInterval, currentEffectsState = {};
+const currentUsers = {}, iconIDs = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16];
+
+const backgroundMusic = document.getElementById('backgroundMusic');
+const rainContainer = document.getElementById('rainContainer');
+const sidebar = document.getElementById('sidebar');
+
+function getDeviceId() {
+    let id = localStorage.getItem(DEVICE_ID_KEY);
+    if (!id) {
+        id = 'DEV-' + Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
+        localStorage.setItem(DEVICE_ID_KEY, id);
+    }
+    return id;
+}
+
+function checkStatusVIP() {
+    DEVICE_ID = getDeviceId();
+    const DataVIP = JSON.parse(localStorage.getItem(VIP_KEY));
+    const now = Date.now();
+    
+    isActiveVIP = DataVIP && DataVIP.expiryTime > now && DataVIP.deviceId === DEVICE_ID;
+    if (DataVIP && DataVIP.expiryTime <= now) localStorage.removeItem(VIP_KEY);
+    
+    updateVisualsVIP();
+    return isActiveVIP;
+}
+
+function updateVisualsVIP() {
+    const LogoVIP = document.querySelector('.VIP-logo');
+    const statusDisplay = document.getElementById('VIP-status-display');
+    const logos = document.querySelectorAll('.fixed-logo:not(.VIP-logo)');
+    const labels = document.querySelectorAll('.icon-label:not(.icon-label-VIP)');
+    
+    if (LogoVIP) LogoVIP.textContent = isActiveVIP ? '👑' : 'VIP';
+    if (statusDisplay) {
+        statusDisplay.textContent = isActiveVIP ? 'مفعلة ✅' : 'غير مفعلة 🔒';
+        statusDisplay.style.color = isActiveVIP ? '#00ffaa' : '#ff4500';
+    }
+    
+    logos.forEach(logo => logo.classList.toggle('VIP-active', isActiveVIP));
+    labels.forEach(label => label.classList.toggle('VIP-active-label', isActiveVIP));
+}
+
+function startBannerSlider() {
+    const bannerInner = document.getElementById('BannerInnerVIP');
+    if (!bannerInner) return;
+    
+    if (bannerInterval) clearInterval(bannerInterval);
+    
+    bannerInterval = setInterval(() => {
+        currentBannerIndex = (currentBannerIndex + 1);
+        bannerInner.style.transition = 'transform 0.5s ease-in-out';
+        bannerInner.style.transform = `translateX(${-currentBannerIndex * 100}%)`;
+        
+        if (currentBannerIndex >= bannerInner.children.length / 2) { 
+            setTimeout(() => {
+                bannerInner.style.transition = 'none';
+                bannerInner.style.transform = `translateX(0)`;
+                currentBannerIndex = 0;
+            }, 500); 
+        }
+    }, 3000); 
+}
+
+function createRainDrops() {
+    rainContainer.innerHTML = ''; 
+    for (let i = 0; i < 80; i++) {
+        const drop = document.createElement('div');
+        drop.className = 'drop';
+        drop.style.left = Math.random() * 100 + 'vw';
+        drop.style.animationDuration = 0.8 + Math.random() * 1 + 's';
+        drop.style.animationDelay = Math.random() * 2 + 's';
+        rainContainer.appendChild(drop);
+    }
+}
+
+backgroundMusic.oncanplaythrough = () => {
+    isMusicReady = true;
+    checkInitialConditions();
+};
+
+function playMusic() {
+    if (!navigator.onLine || !backgroundMusic) return;
+    const playPromise = backgroundMusic.play();
+    if (playPromise !== undefined) {
+        playPromise.then(() => {
+            isMusicReady = true;
+            checkInitialConditions();
+        }).catch(() => {
+            isMusicReady = false;
+            showToast("⚠️ الرجاء النقر على الشاشة لتشغيل الموسيقى", 4000);
+        });
+    }
+}
+
+function pauseMusic() { if (backgroundMusic) backgroundMusic.pause(); }
+
+function toggleLoadingScreen(show, text = "جـاري التـحمـيل") {
+    const loading = document.getElementById('loadingScreen');
+    const loadingText = document.getElementById('loadingText');
+    loadingText.textContent = text; 
+    if (show) {
+        loading.style.display = 'flex';
+        setTimeout(() => loading.style.opacity = '1', 10); 
+    } else {
+        loading.style.opacity = '0';
+        setTimeout(() => loading.style.display = 'none', 150);
+    }
+}
+
+function checkOnlineStatus() {
+    const wasOnline = isOnline;
+    isOnline = navigator.onLine;
+    
+    const icons = document.querySelectorAll('.icon-item');
+    if (!isOnline) {
+        if (wasOnline) pauseMusic();
+        icons.forEach(icon => {
+            if (icon.getAttribute('data-icon-id') !== '0') {
+                icon.style.opacity = '0.5';
+                icon.style.cursor = 'not-allowed';
+            }
+        });
+    } else {
+        icons.forEach(icon => {
+             icon.style.opacity = '1';
+             icon.style.cursor = 'pointer';
+        });
+        
+        if (document.getElementById('mainInterface').style.display !== 'none' && !backgroundMusic.playing) {
+            playMusic();
+        }
+    }
+    return isOnline;
+}
+
+window.addEventListener('online', checkOnlineStatus);
+window.addEventListener('offline', checkOnlineStatus);
+
+function getRealTimeUsers(iconNumber) {
+    if (!isOnline || iconNumber === 0) return 0; 
+    if (iconNumber >= 1 && iconNumber <= 9) {
+        let current = currentUsers[iconNumber] || 0;
+        const MAX_USERS = 500, MIN_USERS = 5; 
+        let change = Math.floor(Math.random() * 11) - 5; 
+        let newCount = current + change;
+        newCount = Math.max(MIN_USERS, Math.min(MAX_USERS, newCount));
+        currentUsers[iconNumber] = newCount;
+        return newCount; 
+    }
+    return 0;
+}
+
+function updateIconUserCount(iconNumber, count) {
+    const userCountElement = document.getElementById(`users-${iconNumber}`);
+    if (userCountElement) {
+        const numberSpan = userCountElement.querySelector('.user-count-number');
+        const oldText = numberSpan.textContent;
+        const newText = count.toString();
+        
+        userCountElement.classList.toggle('high-activity', count >= 50);
+        
+        if (oldText !== newText && (iconNumber >= 1 && iconNumber <= 9)) {
+            numberSpan.textContent = newText;
+            numberSpan.classList.add('pulse');
+            setTimeout(() => numberSpan.classList.remove('pulse'), 300);
+        } else if (!(iconNumber >= 1 && iconNumber <= 9)) {
+             numberSpan.textContent = 0;
+        }
+    }
+}
+
+function startUserCountUpdates() {
+    iconIDs.forEach(id => {
+        currentUsers[id] = id >= 1 && id <= 9 ? Math.floor(Math.random() * 150) + 10 : 0;
+    });
+
+    if (userCountInterval) clearInterval(userCountInterval);
+    
+    function runUpdate() {
+        iconIDs.forEach(id => {
+            const count = getRealTimeUsers(id);
+            updateIconUserCount(id, count);
+        });
+    }
+    
+    runUpdate();
+    userCountInterval = setInterval(runUpdate, 5000);
+}
+
+function toggleSidebar() { if (sidebar) sidebar.classList.toggle('open'); }
+
+function showToast(message, duration = 2000, type = '') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    if (type) toast.classList.add(type);
+    toast.textContent = message;
+    
+    container.appendChild(toast);
+    setTimeout(() => { toast.classList.add('show'); }, 10);
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300); 
+    }, duration);
+}
+
+function saveEffectsState() {
+    try { localStorage.setItem(EFFECTS_KEY, JSON.stringify(currentEffectsState)); }
+    catch (e) { console.error("Could not save effects state:", e); }
+}
+
+function loadEffectsState() {
+    try {
+        const savedState = localStorage.getItem(EFFECTS_KEY);
+        currentEffectsState = savedState ? JSON.parse(savedState) : {...DEFAULT_EFFECTS};
+    } catch (e) {
+        currentEffectsState = {...DEFAULT_EFFECTS};
+    }
+    
+    Object.keys(DEFAULT_EFFECTS).forEach(effect => { 
+        const isChecked = currentEffectsState[effect] !== undefined ? currentEffectsState[effect] : DEFAULT_EFFECTS[effect];
+        currentEffectsState[effect] = isChecked; 
+        
+        const toggleEl = document.getElementById(`${effect}-toggle`);
+        if (toggleEl) toggleEl.checked = isChecked;
+        applyEffectVisual(effect, isChecked, false);
+    });
+    saveEffectsState();
+}
+
+function applyEffectVisual(effect, isChecked, showToastMessage = true) {
+    let message = '';
+    
+    switch(effect) {
+        case 'sidebar-glow':
+            if (sidebar) {
+                sidebar.classList.toggle('effect-active', isChecked);
+                message = "خلفية القائمة: تم " + (isChecked ? "تفعيل التأثير 🎇" : "إيقاف التأثير 🎨");
+            }
+            break;
+        case 'rain':
+            if (isChecked) {
+                rainContainer.style.display = 'block';
+                createRainDrops();
+                message = "تأثير المطر: تم التشغيل ✨";
+            } else {
+                rainContainer.style.display = 'none';
+                rainContainer.innerHTML = '';
+                message = "تأثير المطر: تم الإيقاف ⛔";
+            }
+            break;
+        case 'stars':
+            const starsEffect = document.getElementById('stars-effect');
+            if (starsEffect) {
+                starsEffect.style.display = isChecked ? 'block' : 'none';
+                message = "تأثير النجوم: تم " + (isChecked ? "التشغيل 🌌" : "الإيقاف ⛔");
+            }
+            break;
+        case 'neon':
+            const logos = document.querySelectorAll('.fixed-logo');
+            logos.forEach(logo => logo.classList.toggle('neon-active', isChecked));
+            message = "تأثير النيون: تم " + (isChecked ? "التشغيل 💡" : "الإيقاف 🔌");
+            break;
+        case 'jitter':
+            message = "اهتزاز الصورة: تم " + (isChecked ? "التشغيل ⚡" : "الإيقاف 🛑");
+            break;
+    }
+    
+    if (showToastMessage) showToast(message);
+}
+
+function toggleEffect(effect, isChecked) {
+    if (!isOnline) {
+        const toggleEl = document.getElementById(`${effect}-toggle`);
+        if (toggleEl) toggleEl.checked = !isChecked; 
+        showToast("❌ يجب توفر اتصال بالإنترنت لتغيير إعدادات التحكم!", 3000);
+        return;
+    }
+    
+    currentEffectsState[effect] = isChecked;
+    applyEffectVisual(effect, isChecked, true);
+    saveEffectsState();
+}
+
+let touchstartX = 0, touchendX = 0, touchstartY = 0, touchendY = 0;
+const SWIPE_THRESHOLD = 50, SWIPE_VERTICAL_LIMIT = 30;
+
+function checkSwipe() {
+    const swipeDistanceX = touchendX - touchstartX;
+    const swipeDistanceY = Math.abs(touchendY - touchstartY);
+    
+    if (swipeDistanceY > SWIPE_VERTICAL_LIMIT || Math.abs(swipeDistanceX) < SWIPE_THRESHOLD) return;
+    
+    if (swipeDistanceX < -SWIPE_THRESHOLD) { 
+        if (sidebar.classList.contains('open')) toggleSidebar();
+    } else if (swipeDistanceX > SWIPE_THRESHOLD) { 
+        if (!sidebar.classList.contains('open')) toggleSidebar();
+    }
+}
+
+document.addEventListener('touchstart', e => {
+    if (sidebar.classList.contains('open') && e.target.closest('.sidebar')) return;
+    touchstartX = e.changedTouches[0].screenX;
+    touchstartY = e.changedTouches[0].screenY;
+}, false);
+
+document.addEventListener('touchend', e => {
+    if (sidebar.classList.contains('open') && e.target.closest('.sidebar')) return;
+    touchendX = e.changedTouches[0].screenX;
+    touchendY = e.changedTouches[0].screenY;
+    checkSwipe();
+}, false);
+
+function filterIcons() {
+    const searchInput = document.getElementById('searchInput');
+    const filter = searchInput.value.toUpperCase().trim();
+    const iconItems = document.getElementById('iconGrid').getElementsByClassName('icon-item');
+
+    Array.from(iconItems).forEach(item => {
+        const name = item.getAttribute('data-name').toUpperCase();
+        item.classList.toggle('hidden', !name.includes(filter));
+    });
+}
+
+function checkInitialConditions() {
+    if (document.getElementById('mainInterface').style.display === 'none') return;
+    
+    if (navigator.onLine) {
+        if (!isMusicReady) {
+            toggleLoadingScreen(true, "جـاري الـتحـميل"); 
+            return false;
+        } else {
+            toggleLoadingScreen(false);
+            return true;
+        }
+    } else {
+        toggleLoadingScreen(false); 
+        return false;
+    }
+}
+
+function handleIconClick(iconNumber) {
+    if (iconNumber === 0) {
+        window.location.href = 'vip.html';
+    } else if (iconNumber >= 1 && iconNumber <= 9) { 
+        if (!isOnline) {
+             showToast("❌ لا يمكن الدخول: يجب توفر اتصال بالإنترنت.", 3000);
+             return;
+        }
+        
+        if (!isMusicReady) {
+            playMusic();
+            if (!isMusicReady) {
+                showToast("❌ لا يمكن الدخول: يجب بدء تشغيل الموسيقى أولاً.", 3000);
+                return;
+            }
+        }
+        
+        window.location.href = `project${iconNumber}.html`;
+    } else if (iconNumber >= 10 && iconNumber <= 16) {
+        showToast(`هذا التطبيق غير مدعوم حالياً (${iconNumber})`, 3000);
+    }
+}
+
+function openPageVIP() {
+    if (!isOnline) {
+        showToast("❌ لا يمكن فتح صفحة VIP: يجب توفر اتصال بالإنترنت.", 3000);
+        return;
+    }
+    window.location.href = 'vip.html';
+}
+
+document.addEventListener('click', () => {
+    if (document.getElementById('mainInterface').style.display !== 'none' && !backgroundMusic.playing) {
+        if (isOnline) playMusic();
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    checkStatusVIP();
+    checkOnlineStatus();
+    loadEffectsState(); 
+    
+    const bannerInner = document.getElementById('BannerInnerVIP');
+    if (bannerInner) {
+        const originalBanners = Array.from(bannerInner.children);
+        originalBanners.forEach(banner => {
+            const clone = banner.cloneNode(true);
+            bannerInner.appendChild(clone);
+        });
+    }
+    startBannerSlider();
+    
+    startUserCountUpdates();
+});
+</script>
+</body>
+</html>
